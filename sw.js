@@ -2,7 +2,7 @@
 // The game page is fetched fresh when online (so updates arrive) and served from the cache when offline.
 // Scripts, fonts and icons are served from the cache and refreshed in the background.
 // Online services (accounts, cloud saves, online play) are never cached.
-var CACHE = 'soccer-slime-v2';
+var CACHE = 'soccer-slime-v3';
 var CORE = [
   './',
   'index.html',
@@ -43,12 +43,15 @@ self.addEventListener('fetch', function (e) {
 
   // the game page: network first, saved copy when offline
   if (req.mode === 'navigate' || (same && (url.pathname === '/' || url.pathname.endsWith('/index.html')))) {
+    // each page is saved under its own address, so the soccer game and Slime Pinball don't overwrite each other
     e.respondWith(fetch(req).then(function (res) {
       var copy = res.clone();
-      caches.open(CACHE).then(function (c) { c.put('index.html', copy); });
+      caches.open(CACHE).then(function (c) { c.put(req, copy); });
       return res;
     }).catch(function () {
-      return caches.match('index.html').then(function (r) { return r || caches.match('./'); });
+      return caches.match(req, { ignoreSearch: true }).then(function (r) {
+        return r || (url.pathname.indexOf('/pinball') === 0 ? caches.match('/pinball/') : caches.match('index.html').then(function (r2) { return r2 || caches.match('./'); }));
+      });
     }));
     return;
   }
