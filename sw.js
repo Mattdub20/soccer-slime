@@ -1,8 +1,8 @@
 // Soccer Slime offline support.
 // The game page is fetched fresh when online (so updates arrive) and served from the cache when offline.
-// Scripts, fonts and icons are served from the cache and refreshed in the background.
+// Scripts and icons are served from the cache and refreshed in the background.
 // Online services (accounts, cloud saves, online play) are never cached.
-var CACHE = 'soccer-slime-v3';
+var CACHE = 'soccer-slime-v4'; // v4: fonts are no longer cached here (old saved copies broke them)
 var CORE = [
   './',
   'index.html',
@@ -10,10 +10,9 @@ var CORE = [
   'app-icon.png',
   'https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js',
   'https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js',
-  'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',
-  'https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Lilita+One&family=Nunito:wght@500;700;800;900&display=swap'
+  'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js'
 ];
-var CACHE_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
+var CACHE_HOSTS = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net']; // Google Fonts go straight to the browser, never through here
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
