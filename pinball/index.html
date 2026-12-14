@@ -40,7 +40,7 @@
   <button class="big" id="playBtn">PLAY!</button>
   <div class="best" id="bestLine"></div>
   <div class="help">
-    <b>Flippers:</b> Z / M or ← / → · phone: tap left / right side<br>
+    <b>Flippers:</b> A / D, Z / M or ← / → · phone: tap left / right side<br>
     <b>Launch:</b> hold &amp; let go of Space · phone: hold &amp; let go<br>
     <b>Stick:</b> hold Shift or ↑ to cling to what you hit, let go to fling off<br>
     <b>Nudge:</b> N or shake the phone (too much = TILT)<br>
@@ -75,7 +75,7 @@ var walls=[];function seg(x1,y1,x2,y2,o){o=o||{};walls.push({x1:x1,y1:y1,x2:x2,y
   seg(70,680,116,790,{k:5.5});seg(306,680,260,790,{k:5.5});
   seg(70,680,70,770);seg(70,770,116,790);seg(306,680,306,770);seg(306,770,260,790);
   // ramp entrance channels (the right one closes off against the launch lane, no pocket)
-  seg(86,560,66,470);seg(152,548,128,470);seg(278,548,294,470);seg(320,560,356,420);
+  seg(86,560,66,470);seg(152,548,128,470);seg(278,548,294,470);seg(320,560,356,420);seg(356,336,333,368);
   // the loop lane guide on the left
   seg(66,470,62,300);
 })();
@@ -173,7 +173,7 @@ function stepBall(b){
     if(d<r&&d>0){var nx=dx/d,ny=dy/d;b.x=c.x+nx*r;b.y=c.y+ny*r;if(bounceOff(b,nx,ny,w.k?0.6:e,w.k)&&w.k){w.flash=1;add(100);pop(c.x,c.y-10,'100','#fb923c');beep(330,0.06);burst(c.x,c.y,'#fb923c',8);}}}
   posts.forEach(function(p){circleHit(b,p.x,p.y,p.r,e);});
   hitGloop(b);
-  bumpers.forEach(function(p){if(circleHit(b,p.x,p.y,p.r,0.7,5.5)){p.glow=1;p.ring=1;add(500);pop(p.x,p.y-30,'500','#fff');progress('bump');beep(620+Math.random()*160,0.07);burst(b.x,b.y,'#ffffff',10);st.shake=Math.max(st.shake,3);}});
+  bumpers.forEach(function(p){if(circleHit(b,p.x,p.y,p.r,0.7,5.5)){p.glow=1;p.ring=1;var fr=TICK;if(!b.bhT||fr-b.bhT>150){b.bh=0;b.bhT=fr;}b.bh++;if(b.bh>=4){b.bh=0;b.bhT=fr;b.vx=(p.x>200?-9:9);b.vy=7;b.x+=(p.x>200?-6:6);b.y+=6;return;}add(500);pop(p.x,p.y-30,'500','#fff');progress('bump');beep(620+Math.random()*160,0.07);burst(b.x,b.y,'#ffffff',10);st.shake=Math.max(st.shake,3);}});
   targets.forEach(function(t){if(!t.up)return;var c=closest(b.x,b.y,t.x-10,t.y,t.x+10,t.y),dx=b.x-c.x,dy=b.y-c.y,d=Math.hypot(dx,dy);if(d<r&&d>0){var nx=dx/d,ny=dy/d;b.x=c.x+nx*r;b.y=c.y+ny*r;if(bounceOff(b,nx,ny,0.5)){t.up=false;add(2500);pop(t.x,t.y-16,'2,500','#22d3ee');progress('gems');beep(440,0.12,'triangle');burst(t.x,t.y,'#22d3ee',12);
     if(targets.every(function(q){return!q.up;})){add(15000);kick.lit=true;say('S-L-I-M-E!','kickback lit, 15,000');beep(990,0.3,'triangle',0.05);setTimeout(function(){targets.forEach(function(q){q.up=true;});},900);}}}});
   flippers.forEach(function(f){var tx=f.px+Math.cos(f.a)*f.len,ty=f.py+Math.sin(f.a)*f.len,c=closest(b.x,b.y,f.px,f.py,tx,ty),dx=b.x-c.x,dy=b.y-c.y,d=Math.hypot(dx,dy),fr=8;
@@ -196,11 +196,11 @@ function stepRails(){st.ballsOut.forEach(function(b){if(!b.rail)return;var R=b.r
   var tot=t*R.len,acc=0;for(var i=1;i<p.length;i++){var sl=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(acc+sl>=tot){var f=(tot-acc)/sl;b.x=p[i-1][0]+(p[i][0]-p[i-1][0])*f;b.y=p[i-1][1]+(p[i][1]-p[i-1][1])*f;b.vx=(p[i][0]-p[i-1][0])/sl*8;b.vy=(p[i][1]-p[i-1][1])/sl*8;break;}acc+=sl;}});}
 function ballsTouch(){var bs=st.ballsOut;for(var i=0;i<bs.length;i++)for(var j=i+1;j<bs.length;j++){var a=bs[i],b=bs[j];if(a.rail||b.rail||a.stuck||b.stuck||a.hidden||b.hidden)continue;var dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),m=a.r+b.r;
   if(d>0&&d<m){var nx=dx/d,ny=dy/d,o=(m-d)/2;a.x-=nx*o;a.y-=ny*o;b.x+=nx*o;b.y+=ny*o;var rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){a.vx+=rv*nx;a.vy+=rv*ny;b.vx-=rv*nx;b.vy-=rv*ny;}}}}
-function stepFlippers(){var off=st&&st.tilt;flL.on=!off&&(keys.z||keys.arrowleft||touchL>0);flR.on=!off&&(keys.m||keys['/']||keys.arrowright||touchR>0);flM.on=flR.on;
+function stepFlippers(){var off=st&&st.tilt;flL.on=!off&&(keys.z||keys.a||keys.arrowleft||touchL>0);flR.on=!off&&(keys.m||keys.d||keys['/']||keys.arrowright||touchR>0);flM.on=flR.on;
   flippers.forEach(function(f){var tg=f.on?f.up:f.down,d=tg-f.a;f.dw=Math.max(-0.36,Math.min(0.36,d));f.w=f.dw;});}
 
 // ───────────────────────── Update ─────────────────────────
-function update(){
+var TICK=0;function update(){TICK++;
   if(!running)return;stepFlippers();
   var lb=st.ballsOut.find(function(b){return b.inLane&&b.y>900;});if(lb&&launchHeld)st.charge=Math.min(1,st.charge+0.025);
   for(var s=0;s<S;s++){flippers.forEach(function(f){f.a+=f.dw/S;});st.ballsOut.forEach(function(b){if(gloop.hold&&gloop.hold.b===b)return;stepBall(b);});ballsTouch();}
