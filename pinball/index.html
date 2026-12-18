@@ -40,6 +40,11 @@
   #replay .rb{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
   #replay button{font:15px/1 'Lilita One',sans-serif;letter-spacing:0.5px;padding:9px 11px;border-radius:10px;border:2px solid #fff;background:#0b1028;color:#fff;cursor:pointer}
   #replay button.y{background:#facc15;color:#0b1028}#replay button.g{background:#16a34a}#replay button.r{background:#b91c1c}
+  .nv{text-align:left;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.12);margin:0 0 8px}
+  .nv.now{background:rgba(56,189,248,0.12);border-color:rgba(125,211,252,0.6)}
+  .nv .v{font-family:'Lilita One';font-size:19px;color:#fde047}.nv .d{font-size:11px;font-weight:700;color:rgba(255,255,255,0.5);margin-left:8px}
+  .nv ul{margin:6px 0 0 18px;padding:0}.nv li{margin:2px 0;font-size:13px;line-height:1.4}
+  .nNow{font-family:'Lilita One';font-size:13px;letter-spacing:0.1em;color:#7dd3fc;margin-left:auto}
 </style>
 </head>
 <body>
@@ -52,6 +57,7 @@
 <div class="rb"><button data-r="back">&#9664;&#9664; 1s</button><button data-r="fb">&#9664; FRAME</button><button data-r="play" class="y" id="rpPlay">PLAY</button><button data-r="ff">FRAME &#9654;</button><button data-r="fwd">1s &#9654;&#9654;</button><button data-r="speed" id="rpSpeed">SPEED 1x</button></div>
 <div class="rb"><button data-r="save" class="g">SAVE CLIP</button><button data-r="report" class="g">SAVE BUG REPORT</button><button data-r="close" class="r">CLOSE (R)</button></div>
 </div></div>
+<div class="overlay hidden" id="notes"><div class="panel"><div class="gHead"><h1>PATCH NOTES</h1><span class="nNow" id="nNow"></span><button class="gClose" id="nClose">CLOSE</button></div><div class="gBody" id="nBody" style="margin-top:10px"></div></div></div>
 <div class="overlay hidden" id="guide"><div class="panel"><div class="gHead"><h1>GAME GUIDE</h1><button class="gClose" id="gClose">CLOSE</button></div><div class="gTabs" id="gTabs"><button data-t="controls" class="on">CONTROLS</button><button data-t="table">TABLE</button><button data-t="events">SPECIAL EVENTS</button></div><div class="gBody" id="gBody"></div><div class="gFoot">H or ESC to close</div></div></div>
 <a class="back" href="/">← Soccer Slime</a>
 <script>
@@ -847,12 +853,12 @@ function drawTopHUD(){var y=40,h=70;box(8,y,W-16,h);var dw=Math.min(W-150,220);d
   var m=mission();txt((st.party>0?'SLIME PARTY':gloop.lit?'JACKPOT GOAL':m.name+' · ROUND '+(st.isles+1)+'/5'),W/2,y+42,12,'#fde047');
   txt(objective(),W/2,y+58,6,'#fff');}
 var screen='menu',overInfo=null,overAt=0,viewMode=false,paused=false;
-function drawScreen(t){ctx.fillStyle='rgba(11,16,40,0.6)';ctx.fillRect(0,0,W,H);BTNS=[];var pw=Math.min(W-24,420),ph=Math.min(H-24,screen==='menu'?400:240),px=Math.round((W-pw)/2),py=Math.round((H-ph)/2);box(px,py,pw,ph);
+function drawScreen(t){ctx.fillStyle='rgba(11,16,40,0.6)';ctx.fillRect(0,0,W,H);BTNS=[];var pw=Math.min(W-24,420),ph=Math.min(H-24,screen==='menu'?470:240),px=Math.round((W-pw)/2),py=Math.round((H-ph)/2);box(px,py,pw,ph);
   var big=Math.max(12,Math.min(30,Math.floor(pw/12/4)*6)),cx=W/2,y=py+ph*0.16,blink=Math.floor(t/400)%2===0;
   if(screen==='menu'){BTNS=[];txt('SOCCER SLIME',cx,y,big,'#f8d030');txt('PINBALL',cx,y+big*1.3,big*0.6,'#58d058');
     var best=0;try{best=+localStorage.getItem('pbBest5')||0;}catch(e){}if(best)txt('HI SCORE '+best.toLocaleString(),cx,py+ph*0.36,8,'#f89838');
-    btn('PLAY  (SPACE)',cx,py+ph*0.48,'#4ade80','play');btn('GAME GUIDE  (H)',cx,py+ph*0.48+52,'#7dd3fc','guide');btn('VIEW TABLE  (V)',cx,py+ph*0.48+104,'#fde047','view');
-    txt('A/D FLIP   HOLD SPACE LAUNCH',cx,py+ph-40,6,'#c8dcff',null,pw-24);txt('SOUND S:'+(SOUND?'ON':'OFF')+'   PIXELS G:'+(PIXEL?'ON':'OFF'),cx,py+ph-20,6,'#c8dcff',null,pw-24);}
+    btn('PLAY  (SPACE)',cx,py+ph*0.48,'#4ade80','play');btn('GAME GUIDE  (H)',cx,py+ph*0.48+52,'#7dd3fc','guide');btn('VIEW TABLE  (V)',cx,py+ph*0.48+104,'#fde047','view');btn('PATCH NOTES  (U)',cx,py+ph*0.48+156,'#f9a8d4','notes');
+    txt('A/D FLIP   HOLD SPACE LAUNCH',cx,py+ph-40,6,'#c8dcff',null,pw-24);txt(PB_VERSION.toUpperCase(),px+pw-12,py+14,6,'#7dd3fc','right');txt('SOUND S:'+(SOUND?'ON':'OFF')+'   PIXELS G:'+(PIXEL?'ON':'OFF'),cx,py+ph-20,6,'#c8dcff',null,pw-24);}
   else{txt('GAME OVER',cx,y,big,'#e85868');txt(overInfo?overInfo.score:'',cx,py+ph*0.42,big*0.9,'#fff');txt(overInfo?overInfo.best:'',cx,py+ph*0.6,big*0.45,'#f8d030');if(blink)txt('PRESS SPACE OR TAP',cx,py+ph*0.8,big*0.5,'#fff');}}
 // ───────────────────────── Game guide ─────────────────────────
 var guideShotC=null,guideTab='controls',BTNS=[];
@@ -884,7 +890,7 @@ function buildGuide(){var B=document.getElementById('gBody');document.querySelec
   if(guideTab==='controls'){B.innerHTML='<h2>Flippers</h2><span class="k">A</span><span class="k">D</span> or <span class="k">←</span><span class="k">→</span> (also <span class="k">Z</span><span class="k">M</span>). <span class="k">SPACE</span> flips both while the ball is in play. Phone: tap the left / right half of the screen.'
     +'<h2>Launch</h2>Hold <span class="k">SPACE</span>, <span class="k">↓</span> or <span class="k">ENTER</span> (phone: touch and hold) to pull the plunger, release to fire. The meter beside the lane shows the power. Under 30% the ball rolls back for another go. Release inside the white band for a <b>SKILL SHOT</b>.'
     +'<h2>Special shots</h2><ul><li><b>Goal Shot:</b> when the aim arrow swings, press either flipper to shoot.</li><li><b>Stick:</b> hold <span class="k">SHIFT</span> or <span class="k">↑</span> (phone: HOLD TO STICK) to make the ball cling to what it hits; let go to fling it.</li><li><b>Nudge:</b> <span class="k">N</span> or shake the phone. Too much = <b>TILT</b> (flippers die for that ball).</li></ul>'
-    +'<h2>Menus</h2><span class="k">P</span> or <span class="k">ESC</span> pause · <span class="k">H</span> this guide · <span class="k">R</span> instant replay (rewind the last 15-30 s, save the clip or a bug report) · <span class="k">S</span> sound · <span class="k">G</span> pixel look · <span class="k">V</span> view the table (main menu) · <span class="k">M</span> main menu (while paused).';return;}
+    +'<h2>Menus</h2><span class="k">P</span> or <span class="k">ESC</span> pause · <span class="k">H</span> this guide · <span class="k">R</span> instant replay (rewind the last 15-30 s, save the clip or a bug report) · <span class="k">S</span> sound · <span class="k">G</span> pixel look · <span class="k">V</span> view the table · <span class="k">U</span> patch notes (main menu) · <span class="k">M</span> main menu (while paused).';return;}
   if(guideTab==='table'){B.innerHTML='<div class="gMap"><canvas id="gMapC"></canvas><div>Every numbered spot on the map is explained below. Arrows on the table floor point into each pocket and flash when that pocket is worth shooting.<br><br><b>Rule of thumb:</b> pockets and ramps on the <b>left</b> are shot from the <b>right</b> flipper, and the other way round.</div></div><div id="gList"></div>';
     var mc=document.getElementById('gMapC'),ts=tableShot();mc.width=TW;mc.height=TH;var g=mc.getContext('2d');g.drawImage(ts,0,0,TW,TH);g.font='bold 15px Arial';g.textAlign='center';g.textBaseline='middle';
     GFEAT.forEach(function(f,i){var p=f[2];g.fillStyle='#0b1028';g.beginPath();g.arc(p[0],p[1],12,0,7);g.fill();g.fillStyle='#fde047';g.beginPath();g.arc(p[0],p[1],10,0,7);g.fill();g.fillStyle='#0b1028';g.fillText(String(i+1),p[0],p[1]+1);});
@@ -904,7 +910,7 @@ function closeGuide(){document.getElementById('guide').classList.add('hidden');}
 document.getElementById('gClose').onclick=closeGuide;
 document.querySelectorAll('#gTabs button').forEach(function(b){b.onclick=function(){guideTab=b.dataset.t;buildGuide();document.getElementById('gBody').scrollTop=0;};});
 function btn(label,cx,cy,col,act,w){w=w||Math.min(260,W-60);var h=42,x=Math.round(cx-w/2),y=Math.round(cy-h/2);box(x,y,w,h);txt(label,cx,cy,13,col);BTNS.push({x:x,y:y,w:w,h:h,act:act});}
-function doBtn(a){if(a==='resume')paused=false;else if(a==='guide')openGuide();else if(a==='replay')rpOpen();else if(a==='menu')toMenu();else if(a==='play')start();else if(a==='view')viewMode=true;}
+function doBtn(a){if(a==='resume')paused=false;else if(a==='guide')openGuide();else if(a==='replay')rpOpen();else if(a==='notes')openNotes();else if(a==='menu')toMenu();else if(a==='play')start();else if(a==='view')viewMode=true;}
 function hitBtn(e){for(var i=0;i<BTNS.length;i++){var b=BTNS[i];if(e.clientX>=b.x&&e.clientX<=b.x+b.w&&e.clientY>=b.y&&e.clientY<=b.y+b.h){doBtn(b.act);return true;}}return false;}
 // first-time tips: a short card under the score bar
 function drawTip(){var tp=st&&st.tip;if(!tp||paused)return;var a=Math.max(0,Math.min(1,tp.t/30,(420-tp.t)/12));var w=Math.min(W-20,480),x=Math.round((W-w)/2),y=L.land?8:116;
@@ -919,7 +925,7 @@ function draw(){var t=performance.now();sbEl.style.visibility=running&&!viewMode
 // ───────────────────────── Loop & input ─────────────────────────
 var last=performance.now(),acc=0;function frame(now){acc+=Math.min(100,now-last);last=now;while(acc>=1000/60){update();acc-=1000/60;}draw();requestAnimationFrame(frame);}requestAnimationFrame(frame);
 function kn(e){return e.key.toLowerCase();}
-window.addEventListener('keydown',function(e){var k=kn(e);if(RP.open){if(!e.repeat)rpKey(k);e.preventDefault();return;}if(k==='r'&&!e.repeat&&!guideOpen()){rpOpen();e.preventDefault();return;}if(guideOpen()){if(k==='h'||k==='escape'){closeGuide();}e.preventDefault();return;}if(k==='h'&&!e.repeat){openGuide();return;}if(['arrowleft','arrowright','arrowup','arrowdown',' '].indexOf(k)>=0)e.preventDefault();if(e.repeat)return;keys[k]=true;if(k==='s'){SOUND=!SOUND;try{localStorage.setItem('pbSound',SOUND?'1':'0');}catch(x){}return;}if(k==='g'){PIXEL=!PIXEL;try{localStorage.setItem('pbPixel',PIXEL?'1':'0');}catch(x){}return;}if(running&&(k==='p'||k==='escape')){paused=!paused;clearInput();return;}if(running&&paused){if(k==='m'||k==='q')toMenu();else if(k===' '||k==='enter'){paused=false;}clearInput();return;}if(!running){if(k==='v'||(viewMode&&k==='escape')){viewMode=!viewMode;return;}if(viewMode)return;if((k==='enter'||k===' ')&&performance.now()-overAt>700)start();return;}
+window.addEventListener('keydown',function(e){var k=kn(e);if(RP.open){if(!e.repeat)rpKey(k);e.preventDefault();return;}if(notesOpen()){if(!e.repeat&&(k==='u'||k==='escape'||k==='enter'||k===' '))closeNotes();e.preventDefault();return;}if(k==='r'&&!e.repeat&&!guideOpen()){rpOpen();e.preventDefault();return;}if(k==='u'&&!e.repeat&&!running&&!guideOpen()){openNotes();e.preventDefault();return;}if(guideOpen()){if(k==='h'||k==='escape'){closeGuide();}e.preventDefault();return;}if(k==='h'&&!e.repeat){openGuide();return;}if(['arrowleft','arrowright','arrowup','arrowdown',' '].indexOf(k)>=0)e.preventDefault();if(e.repeat)return;keys[k]=true;if(k==='s'){SOUND=!SOUND;try{localStorage.setItem('pbSound',SOUND?'1':'0');}catch(x){}return;}if(k==='g'){PIXEL=!PIXEL;try{localStorage.setItem('pbPixel',PIXEL?'1':'0');}catch(x){}return;}if(running&&(k==='p'||k==='escape')){paused=!paused;clearInput();return;}if(running&&paused){if(k==='m'||k==='q')toMenu();else if(k===' '||k==='enter'){paused=false;}clearInput();return;}if(!running){if(k==='v'||(viewMode&&k==='escape')){viewMode=!viewMode;return;}if(viewMode)return;if((k==='enter'||k===' ')&&performance.now()-overAt>700)start();return;}
   var waiting=st.ballsOut.some(function(b){return b.inLane&&b.y>780;});if((k===' '||k==='arrowdown'||k==='enter')&&waiting){launchHeld=true;keys[' ']=false;}if(k==='shift'||k==='arrowup')stickHeld=true;if(k==='n')nudge();});
 function clearInput(){for(var kk in keys)keys[kk]=false;touchL=touchR=0;stickHeld=false;launchHeld=false;}
 window.addEventListener('blur',clearInput);document.addEventListener('visibilitychange',function(){if(document.hidden){clearInput();if(running)paused=true;}});
@@ -963,6 +969,25 @@ function rpAct(a){if(a==='close')rpClose();else if(a==='play'){if(!RP.dur)return
 rpEl.addEventListener('click',function(e){var b=e.target.closest('button');if(b&&b.dataset.r)rpAct(b.dataset.r);});
 rpSeek.addEventListener('input',function(){if(!RP.dur)return;rpV.pause();rpV.currentTime=rpSeek.value/1000*RP.dur;});
 function rpKey(k){if(k==='r'||k==='escape')rpClose();else if(k===' '||k==='enter')rpAct('play');else if(k==='arrowleft')rpStep(-1/30);else if(k==='arrowright')rpStep(1/30);else if(k==='arrowdown')rpStep(-1);else if(k==='arrowup')rpStep(1);}
+
+// ───────────────────────── Patch notes ─────────────────────────
+// Every pinball update adds an entry at the top and bumps PB_VERSION by 0.0.1 (same rule as Soccer Slime).
+var PB_VERSION='v1.0.6';
+var PB_NOTES=[
+ {v:'v1.0.6',d:'2026-12-18',n:['New PATCH NOTES screen on the main menu (press U) showing every pinball update','The version number is now shown on the main menu']},
+ {v:'v1.0.5',d:'2026-12-18',n:['Goal Shot goals are now a full celebration: 3-2-1 countdown, the camera zooms in on the goal, the keeper dives, then GOAL! letters, stadium lights, pixel confetti, a bouncing King Slime and a points count-up','Press a flipper to skip the celebration once the goal has counted','The ball comes back to the plunger after the celebration, and ball saver, 10X and stage timers wait while it plays','Removed leftover text and menus from an old scrapped table','Game guide fixes: a keeper save is worth 500, and the Score Bonus scoop is called the same everywhere']},
+ {v:'v1.0.4',d:'2026-12-18',n:['Instant replay: press R (or use the pause menu) to rewind the last 15-30 seconds, step frame by frame, save the clip or save a bug report','Pop bumpers now sink into the pitch for a Goal Shot instead of turning into dark circles','The Goal Shot aim line is drawn on top of everything and shows where the shot will cross the goal line','The Ball Upgrade and Mystery lanes only take shots coming up from below','Curved outlane channels with matching chrome rails on both sides','New Score Bonus scoop and Slime Capsule chamber with a glass cover, door and lift']},
+ {v:'v1.0.3',d:'2026-12-15',n:['New Soccer Slime table: goal and blue goalkeeper, blue and red ramps, Slime Capsule, King Slime and slime targets']},
+ {v:'v1.0.2',d:'2026-12-15',n:['Skill-shot kicker, pause menu and main menu','Ball saver that relaunches the ball for you','View mode to look at the whole table','Fixed keys sometimes getting stuck']},
+ {v:'v1.0.1',d:'2026-12-15',n:['Handheld-style paddle flippers, chunky bevelled rails and stronger slingshots','Sharper pixel detail']},
+ {v:'v1.0.0',d:'2026-12-14',n:['First playable Slime Pinball: flippers, plunger, ramps and ball saver','Works offline alongside Soccer Slime']}];
+function notesOpen(){var n=document.getElementById('notes');return n&&!n.classList.contains('hidden');}
+function gEsc2(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function openNotes(){if(running)paused=true;clearInput();document.getElementById('nNow').textContent='NOW '+PB_VERSION.toUpperCase();
+  document.getElementById('nBody').innerHTML=PB_NOTES.map(function(u,i){return '<div class="nv'+(i?'':' now')+'"><span class="v">'+u.v+'</span><span class="d">'+u.d+'</span><ul>'+u.n.map(function(x){return '<li>'+gEsc2(x)+'</li>';}).join('')+'</ul></div>';}).join('');
+  document.getElementById('notes').classList.remove('hidden');}
+function closeNotes(){document.getElementById('notes').classList.add('hidden');clearInput();}
+document.getElementById('nClose').addEventListener('click',closeNotes);
 
 // ───────────────────────── Menus ─────────────────────────
 function toMenu(){paused=false;running=false;screen='menu';viewMode=false;clearInput();reset();cam=TH;}
