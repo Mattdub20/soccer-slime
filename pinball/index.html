@@ -103,7 +103,7 @@ var GUIDEL=[[98,760],[108,820],[166,902]];
   seg(438,622,458,710,{cg:true,hide:true});
 })();
 // ── table objects ──
-var BUMP=[{x:230,y:404,r:18,kind:'gold',glow:0,cd:0},{x:326,y:404,r:18,kind:'gold',glow:0,cd:0},{x:278,y:456,r:20,kind:'slime',glow:0,cd:0}];
+var BUMP=[{x:278,y:366,r:18,kind:'gold',glow:0,cd:0},{x:278,y:448,r:20,kind:'slime',glow:0,cd:0}];
 function mkT(x,y,side,i){var d=side==='L'?[0.6,0.8]:[-0.6,0.8];return{x:x,y:y,side:side,i:i,dx:d[0],dy:d[1],nx:side==='L'?0.8:-0.8,ny:-0.6,lit:false,cd:0,flash:0};}
 var drops=[[154,665],[180,700],[206,735]].map(function(p,i){return mkT(p[0],p[1],'L',i);}).concat([[402,665],[376,700],[350,735]].map(function(p,i){return mkT(p[0],p[1],'R',i);}));
 var LSTARS=[[112,652],[120,684],[128,716]];
@@ -113,7 +113,7 @@ var STARS=[[200,540],[236,524],[320,524],[356,540]].map(function(p){return{x:p[0
 var KICK={x:91,y:872,flash:0};var CAPS={x:455,y:652,glow:0};
 var SHOT={x:278,y:520};
 var SHOTARR=[{id:'scoop',x:112,y:548,a:0,col:'#c084fc'},{id:'myst',x:444,y:548,a:0,col:'#c084fc'},{id:'tunnel',x:128,y:702,a:-0.8,col:'#22d3ee'},{id:'capsule',x:428,y:702,a:0.8,col:'#4ade80'}];
-var SPIN=[{x:158,y:470,ang:0,w:0},{x:398,y:470,ang:0,w:0}],PEN={x:278,y:340,cd:0},aimSide=1;
+var SPIN=[{x:158,y:470,ang:0,w:0},{x:398,y:470,ang:0,w:0}],PEN={x:278,y:494,cd:0},aimSide=1;
 // saucers: upgrade scoop (top of the left pocket), Score Bonus scoop (lower left), mystery saucer (right)
 var SAUC=[{id:'scoop',x:112,y:370,cd:0,glow:0,ex:[0.4,11],zone:[96,134,320,392],up:true},{id:'tunnel',x:101,y:656,cd:0,glow:0,ex:[4,3],r:15,maxX:110},{id:'myst',x:440,y:370,cd:0,glow:0,ex:[-0.4,11],zone:[422,460,320,392],up:true}];
 var SCOOP=SAUC[0],MYST={x:450,y:350,spin:0,label:''};
@@ -141,7 +141,7 @@ var ramps=[
   {name:'BLUE RAMP',id:'blue',path:BLUEP,out:[0.6,2],col:'#3898e8',tubeTo:5,rr:18},
   {name:'RED RAMP',id:'red',path:REDP,out:[-0.6,2],col:'#f04848',tubeTo:5,rr:18}
 ];
-var WIRE={name:'',id:'wire',path:[[525,440],[530,400],[530,340],[526,290],[512,248],[486,216],[446,200],[400,204],[374,226],[364,262],[356,306],[336,342],[302,370]],out:[-0.6,2]};
+var WIRE={name:'',id:'wire',path:[[525,440],[530,400],[530,340],[526,290],[512,248],[486,216],[446,200],[400,204],[374,226],[364,262],[356,306],[338,330],[312,350]],out:[-1.2,2]};
 var VUKI=0;var CAPREL={name:'',id:'caprel',path:[[480,644],[494,676],[494,716],[476,756],[450,784],[430,800]],out:[-0.6,2]};
 [WIRE,CAPREL].forEach(function(R){R.ex=R.path[0][0];R.ey=R.path[0][1];var L2=0;for(var i=1;i<R.path.length;i++)L2+=Math.hypot(R.path[i][0]-R.path[i-1][0],R.path[i][1]-R.path[i-1][1]);R.len=L2;});
 ramps.forEach(function(R){R.trk=buildTrack(R.path);R.ex=R.path[0][0];R.ey=R.path[0][1];var L2=0;for(var i=1;i<R.path.length;i++)L2+=Math.hypot(R.path[i][0]-R.path[i-1][0],R.path[i][1]-R.path[i-1][1]);R.len=L2;});
@@ -868,8 +868,8 @@ function tableShot(){if(guideShotC)return guideShotC;var cv2=document.createElem
 function cropC(x,y,w,h){var c=document.createElement('canvas'),S2=2;c.width=w*S2;c.height=h*S2;c.getContext('2d').drawImage(tableShot(),x*2,y*2,w*2,h*2,0,0,w*S2,h*S2);return c;}
 var GFEAT=[
  ['Soccer Goal',[180,170,196,140],[278,240],'Shoot up the middle past the blue keeper: <b>10,000</b>. Score a goal while the goal frame flashes to win the round (Jackpot Goal).'],
- ['Goal Shot Spot',[228,300,100,80],[278,340],'The dark hole under the goal (gold ring = ready). Roll into it to start a <b>Goal Shot</b>: the bumpers drop and you get a free shot worth <b>50,000</b>.'],
- ['Pop Bumpers',[196,370,164,116],[278,420],'Kick the ball around: <b>100</b> each, the slime bumper <b>500</b>.'],
+ ['Goal Shot Spot',[228,456,100,76],[244,494],'The dark hole below the bumpers, in the middle of the pitch (gold ring = ready). Roll into it to start a <b>Goal Shot</b>: the bumpers drop and you get a free shot worth <b>50,000</b>.'],
+ ['Pop Bumpers',[218,330,120,150],[318,410],'Two bumpers on the centre line kick the ball out into the lanes either side: gold bumper <b>100</b>, slime bumper <b>500</b>.'],
  ['Blue Ramp',[60,240,150,300],[158,430],'Raised track on the upper left. Shoot it hard from the <b>RIGHT</b> flipper: the ball climbs, swings round the top and rides the return down to the left flipper (5,000 + a bonus lamp). Too soft and it rolls back out.'],
  ['Red Ramp',[346,240,150,300],[398,430],'Upper right. Shoot it from the <b>LEFT</b> flipper. Same reward, returns to the right flipper.'],
  ['Ball Upgrade Scoop',[70,320,96,260],[112,470],'Lane left of the blue ramp, purple arrow. Shoot the ball up the lane from below (the top is closed by a rail): a spring kicker fires it back out and your ball tier goes up.'],
@@ -898,7 +898,7 @@ function buildGuide(){var B=document.getElementById('gBody');document.querySelec
   B.innerHTML='<h2>Mystery Prize</h2><b>How to light it:</b> roll over all <b>4 stars</b> above King Slime (the header shows STARS n/4). The ? lamp and the purple arrow on the right lane then flash.<br><b>Collect it:</b> shoot the Mystery Lane. A prize wheel spins and stops on <b>one prize, picked at random with equal chances</b> from this list:<ul>'
     +MYSTERY_POOL.map(function(p){return '<li><b>'+gEsc(p.n)+'</b>: '+gEsc(p.d)+'</li>';}).join('')+'</ul>Shooting the lane while it is not lit just scores 2,500. Nothing else is ever random.'
     +'<h2>Rounds + Jackpot Goal</h2>The top bar shows the current round and its task:<ul>'+MISSIONS.map(function(m,i){return '<li><b>'+(i+1)+'. '+gEsc(m.name)+'</b>: '+gEsc(m.desc)+' ('+m.need+')</li>';}).join('')+'</ul>Finish the task and the goal frame flashes: <b>JACKPOT GOAL</b>. Score any goal past the keeper to win the round (25,000 × round) and start a <b>Bonus Stage</b>: Slime Round-up (bonk 6 slimes) or Coin Rush (grab every coin) against the clock. Win all 5 rounds for the <b>SLIME PARTY</b>: 3 balls, everything x3.'
-    +'<h2>Goal Shot</h2><ul><li>Roll into the hole under the goal (gold ring = ready).</li><li>The pop bumpers sink into the pitch and the ball is set on the spot.</li><li>An arrow swings left and right. Press a flipper to shoot (after 5 s it shoots for you).</li><li>The keeper patrols the line. Get past him: <b>GOAL! 50,000</b>. He saves it: 500.</li><li>After a <b>goal</b> the stadium celebrates: GOAL!, lights, confetti, King Slime bounces and the points count up (press a flipper to skip). Ball-saver, 10X and stage timers wait while it plays. Then the bumpers rise and the ball comes back to the plunger. After a save or a miss the ball stays in play and the bumpers rise once it is clear. The spot relights after 15 s.</li></ul>'
+    +'<h2>Goal Shot</h2><ul><li>Roll into the hole below the pop bumpers (gold ring = ready).</li><li>The pop bumpers sink into the pitch and the ball is set on the spot.</li><li>An arrow swings left and right. Press a flipper to shoot (after 5 s it shoots for you).</li><li>The keeper patrols the line. Get past him: <b>GOAL! 50,000</b>. He saves it: 500.</li><li>After a <b>goal</b> the stadium celebrates: GOAL!, lights, confetti, King Slime bounces and the points count up (press a flipper to skip). Ball-saver, 10X and stage timers wait while it plays. Then the bumpers rise and the ball comes back to the plunger. After a save or a miss the ball stays in play and the bumpers rise once it is clear. The spot relights after 15 s.</li></ul>'
     +'<h2>10X Multiplier</h2>Light all 3 <b>blue targets</b>: every point is worth 10 times as much for 15 seconds (the header shows 10X). The blue targets cannot relight until it ends.'
     +'<h2>Slime Capsule</h2>Each <b>red target</b> adds one charge lamp (shown on the capsule and in the header). At 3/3 the red gate opens and the glass glows. Shoot it through the gate: the ball is held in the glass chamber, the power-up plays, then an up-kicker lifts the ball onto the red ramp return track, which carries it to the right flipper.<ul><li>1st lock: <b>SLIME SHIELD</b>, ball saver for 15 s</li><li>2nd lock: <b>SLIME SURGE</b>, double scoring for 20 s</li><li>3rd lock: <b>MULTIBALL</b>, 3 balls in play</li><li>During multiball: 25,000</li></ul>'
     +'<h2>Ball Upgrades</h2>Each Upgrade Scoop shot raises your ball one tier (the ball changes colour):<ul><li><b>SLIME</b>: x1</li><li><b>SUPER SLIME</b>: x1.5 points</li><li><b>MEGA SLIME</b>: x2 points</li><li><b>KING SLIME</b>: x2.5 points (more scoop shots: 25,000)</li></ul>Losing a ball drops you one tier.'
@@ -972,8 +972,9 @@ function rpKey(k){if(k==='r'||k==='escape')rpClose();else if(k===' '||k==='enter
 
 // ───────────────────────── Patch notes ─────────────────────────
 // Every pinball update adds an entry at the top and bumps PB_VERSION by 0.0.1 (same rule as Soccer Slime).
-var PB_VERSION='v1.0.6';
+var PB_VERSION='v1.0.7';
 var PB_NOTES=[
+ {v:'v1.0.7',d:'2026-12-18',n:['Fixed the ball getting stuck bouncing around the top of the table for a long time','One gold pop bumper removed; the other two now sit on the centre line with wide lanes either side','The Goal Shot spot moved down into the middle of the pitch, below the bumpers','The wire ramp now drops the ball beside the gold bumper instead of on top of it']},
  {v:'v1.0.6',d:'2026-12-18',n:['New PATCH NOTES screen on the main menu (press U) showing every pinball update','The version number is now shown on the main menu']},
  {v:'v1.0.5',d:'2026-12-18',n:['Goal Shot goals are now a full celebration: 3-2-1 countdown, the camera zooms in on the goal, the keeper dives, then GOAL! letters, stadium lights, pixel confetti, a bouncing King Slime and a points count-up','Press a flipper to skip the celebration once the goal has counted','The ball comes back to the plunger after the celebration, and ball saver, 10X and stage timers wait while it plays','Removed leftover text and menus from an old scrapped table','Game guide fixes: a keeper save is worth 500, and the Score Bonus scoop is called the same everywhere']},
  {v:'v1.0.4',d:'2026-12-18',n:['Instant replay: press R (or use the pause menu) to rewind the last 15-30 seconds, step frame by frame, save the clip or save a bug report','Pop bumpers now sink into the pitch for a Goal Shot instead of turning into dark circles','The Goal Shot aim line is drawn on top of everything and shows where the shot will cross the goal line','The Ball Upgrade and Mystery lanes only take shots coming up from below','Curved outlane channels with matching chrome rails on both sides','New Score Bonus scoop and Slime Capsule chamber with a glass cover, door and lift']},
@@ -995,7 +996,7 @@ function start(){screen=null;paused=false;reset();running=true;cam=TH;beep(660,0
 
 reset();running=false;cam=TH;
 try{if(document.fonts){document.fonts.load('20px "Lilita One"');document.fonts.load('600 20px Fredoka');}}catch(e){}
-window.__pb={crop:function(x,y,w,h){guideShotC=null;var c0=cropC(x,y,w,h);guideShotC=null;return c0.toDataURL();},BUMP:BUMP,SCOOP:SCOOP,setCharge:function(v){st.charge=v;},walls:walls,setDebug:function(v){DEBUGW=v;},king:king,keeper:keeper,drops:drops,step:function(n){for(var i=0;i<(n||1);i++)update();},keys:keys,flippers:flippers,setRunning:function(v){running=v;},get running(){return running;},get st(){return st;},start:start,launch:launch,ramps:ramps,goal:gloop,gloop:gloop,buddy:buddy,missions:MISSIONS,setView:function(v){viewMode=v;},get cam(){return cam;},get L(){return L;}};
+window.__pb={crop:function(x,y,w,h){guideShotC=null;var c0=cropC(x,y,w,h);guideShotC=null;return c0.toDataURL();},BUMP:BUMP,PEN:PEN,SHOT:SHOT,SCOOP:SCOOP,setCharge:function(v){st.charge=v;},walls:walls,setDebug:function(v){DEBUGW=v;},king:king,keeper:keeper,drops:drops,step:function(n){for(var i=0;i<(n||1);i++)update();},keys:keys,flippers:flippers,setRunning:function(v){running=v;},get running(){return running;},get st(){return st;},start:start,launch:launch,ramps:ramps,goal:gloop,gloop:gloop,buddy:buddy,missions:MISSIONS,setView:function(v){viewMode=v;},get cam(){return cam;},get L(){return L;}};
 })();
 </script>
 </body>
